@@ -1,0 +1,12 @@
+DATA main_var TYPE STRING.
+main_var = 'Main program started'.
+
+WRITE main_var.
+
+INCLUDE examples/utils.as.
+INCLUDE examples/config.asx.
+INCLUDE SQLITE.
+
+SELECT * FROM test_table.
+
+WRITE 'All includes processed successfully'.

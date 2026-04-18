@@ -1,0 +1,7 @@
+DATA app_name TYPE STRING.
+DATA version TYPE STRING.
+
+app_name = 'MyABAPApp'.
+version = '1.0'.
+
+WRITE 'Configuration loaded from config.asx'.

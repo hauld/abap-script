@@ -1,0 +1,32 @@
+{
+  "name": "create-abap-app",
+  "version": "1.0.0",
+  "description": "Create ABAP Script applications with zero configuration",
+  "main": "index.js",
+  "bin": {
+    "create-abap-app": "./index.js"
+  },
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "abap",
+    "abap-script",
+    "scaffold",
+    "boilerplate",
+    "jsx",
+    "transpiler",
+    "cli",
+    "create-app"
+  ],
+  "author": "Hau Le",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/abap-script"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "preferGlobal": true
+}

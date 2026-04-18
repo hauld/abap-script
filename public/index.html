@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABAP Script Playground</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .playground {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .panel-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .editor {
+            flex: 1;
+            min-height: 400px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            resize: vertical;
+            background: #f8f9fa;
+            outline: none;
+        }
+
+        .output {
+            flex: 1;
+            min-height: 400px;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            border: 1px solid #333;
+        }
+
+        .error {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .success {
+            color: #51cf66;
+            background: rgba(81, 207, 102, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #51cf66;
+        }
+
+        .jsx-output {
+            background: white;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+            min-height: 200px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .playground {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 ABAP Script Playground</h1>
+            <p>Write ABAP code with native JSX support and see it transpiled to JavaScript in real-time</p>
+        </div>
+
+        <div class="playground">
+            <!-- Left Panel - Code Editor -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">ABAP Code</div>
+                    <div class="controls">
+                        <select id="exampleSelect">
+                            <option value="">Select Example...</option>
+                        </select>
+                        <button class="btn-secondary" onclick="clearEditor()">Clear</button>
+                        <button class="btn-primary" onclick="transpile()">Run</button>
+                    </div>
+                </div>
+                <textarea id="abapCode" class="editor" placeholder="Write your ABAP code here...
+
+Example:
+DATA message TYPE STRING.
+message = 'Hello World'.
+WRITE message.
+
+Or with JSX:
+DATA result TYPE STRING.
+result = <h1>'Hello JSX!'</h1>.
+WRITE result."></textarea>
+            </div>
+
+            <!-- Right Panel - Output -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Output</div>
+                    <div class="controls">
+                        <button class="btn-success" onclick="renderJSX()" id="jsxBtn" style="display: none;">Render JSX</button>
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="showTab('console')">Console</div>
+                    <div class="tab" onclick="showTab('javascript')">JavaScript</div>
+                    <div class="tab" onclick="showTab('jsx')" id="jsxTab" style="display: none;">JSX Preview</div>
+                </div>
+
+                <div id="consoleTab" class="tab-content active">
+                    <div class="output" id="consoleOutput">Click "Run" to see output...</div>
+                </div>
+
+                <div id="javascriptTab" class="tab-content">
+                    <div class="output" id="jsOutput">Generated JavaScript will appear here...</div>
+                </div>
+
+                <div id="jsxContent" class="tab-content">
+                    <div class="jsx-output" id="jsxOutput">JSX preview will appear here...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let lastTranspileResult = null;
+
+        // Load examples on page load
+        window.onload = async function() {
+            await loadExamples();
+            
+            // Load default example
+            const defaultExample = `DATA message TYPE STRING.
+DATA element TYPE STRING.
+
+message = 'Hello ABAP Script Server!'.
+
+element = <div {className='container'}>
+  <h1>{message}</h1>
+  <p>'Welcome to the ABAP Script Playground'</p>
+</div>.
+
+WRITE message.
+WRITE element.`;
+            
+            document.getElementById('abapCode').value = defaultExample;
+            await transpile();
+        };
+
+        async function loadExamples() {
+            try {
+                const response = await fetch('/api/examples');
+                const data = await response.json();
+                
+                const select = document.getElementById('exampleSelect');
+                select.innerHTML = '<option value="">Select Example...</option>';
+                
+                data.files.forEach(file => {
+                    const option = document.createElement('option');
+                    option.value = file.name;
+                    option.textContent = file.title;
+                    select.appendChild(option);
+                });
+                
+                select.onchange = async function() {
+                    if (this.value) {
+                        await loadExample(this.value);
+                    }
+                };
+                
+            } catch (error) {
+                console.error('Failed to load examples:', error);
+            }
+        }
+
+        async function loadExample(filename) {
+            try {
+                const response = await fetch(`/api/examples/${filename}`);
+                const data = await response.json();
+                
+                document.getElementById('abapCode').value = data.content;
+                await transpile();
+                
+            } catch (error) {
+                console.error('Failed to load example:', error);
+                showError('Failed to load example: ' + error.message);
+            }
+        }
+
+        async function transpile() {
+            const code = document.getElementById('abapCode').value;
+            const consoleOutput = document.getElementById('consoleOutput');
+            const jsOutput = document.getElementById('jsOutput');
+            
+            if (!code.trim()) {
+                consoleOutput.textContent = 'No code to transpile...';
+                jsOutput.textContent = '';
+                return;
+            }
+
+            // Show loading state
+            document.querySelector('.playground').classList.add('loading');
+            consoleOutput.textContent = 'Transpiling...';
+
+            try {
+                const response = await fetch('/api/transpile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ code })
+                });
+
+                const data = await response.json();
+                lastTranspileResult = data;
+
+                if (data.success) {
+                    // Show console output
+                    if (data.output) {
+                        consoleOutput.innerHTML = `<div class="success">✓ Execution completed</div>${data.output}`;
+                    } else if (data.error) {
+                        consoleOutput.innerHTML = `<div class="error">✗ Runtime Error</div>${data.error}`;
+                    } else {
+                        consoleOutput.innerHTML = `<div class="success">✓ Transpilation completed (no output)</div>`;
+                    }
+
+                    // Show generated JavaScript
+                    jsOutput.textContent = data.javascript;
+
+                    // Show/hide JSX options
+                    if (data.hasJSX) {
+                        document.getElementById('jsxBtn').style.display = 'block';
+                        document.getElementById('jsxTab').style.display = 'block';
+                    } else {
+                        document.getElementById('jsxBtn').style.display = 'none';
+                        document.getElementById('jsxTab').style.display = 'none';
+                        showTab('console');
+                    }
+
+                } else {
+                    consoleOutput.innerHTML = `<div class="error">✗ Parse Error</div>${data.error}`;
+                    jsOutput.textContent = '';
+                }
+
+            } catch (error) {
+                consoleOutput.innerHTML = `<div class="error">✗ Network Error</div>${error.message}`;
+            } finally {
+                document.querySelector('.playground').classList.remove('loading');
+            }
+        }
+
+        async function renderJSX() {
+            const code = document.getElementById('abapCode').value;
+            const jsxOutput = document.getElementById('jsxOutput');
+
+            if (!code.trim()) {
+                jsxOutput.innerHTML = '<div class="error">No code to render</div>';
+                return;
+            }
+
+            jsxOutput.innerHTML = 'Rendering JSX...';
+
+            try {
+                const response = await fetch('/api/render-jsx', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ code })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    jsxOutput.innerHTML = data.html;
+                    showTab('jsx');
+                } else {
+                    jsxOutput.innerHTML = `<div class="error">✗ JSX Render Error</div><pre>${data.error}</pre>`;
+                }
+
+            } catch (error) {
+                jsxOutput.innerHTML = `<div class="error">✗ Network Error</div>${error.message}`;
+            }
+        }
+
+        function clearEditor() {
+            document.getElementById('abapCode').value = '';
+            document.getElementById('consoleOutput').textContent = 'Editor cleared...';
+            document.getElementById('jsOutput').textContent = '';
+            document.getElementById('jsxOutput').innerHTML = '';
+            document.getElementById('exampleSelect').value = '';
+        }
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Hide all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content and tab
+            const contentId = tabName === 'jsx' ? 'jsxContent' : tabName + 'Tab';
+            document.getElementById(contentId).classList.add('active');
+            document.querySelector(`.tab[onclick="showTab('${tabName}')"]`).classList.add('active');
+        }
+
+        function showError(message) {
+            document.getElementById('consoleOutput').innerHTML = `<div class="error">✗ Error</div>${message}`;
+        }
+
+        // Auto-resize textarea
+        document.getElementById('abapCode').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.max(400, this.scrollHeight) + 'px';
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                transpile();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "name": "abapscript",
+  "version": "0.0.1",
+  "description": "Transpile ABAP to JS",
+  "main": "./src/index.js",
+  "scripts": {
+    "trans": "jison grammar/abap.jison && mv abap.js src/parser.js && node ./src/example.js",
+    "gram": "jison grammar/abap.jison && mv abap.js src/parser.js",
+    "test": "node test/test-runner.js",
+    "build": "npm run gram",
+    "server": "node server/server.js",
+    "dev": "npm run gram && npm run server"
+  },
+  "bin": {
+    "abap": "./bin/abap.js",
+    "create-abap-app": "./bin/create-abap-app.js",
+    "asx-build": "./bin/asx-build.js",
+    "asx-dev-server": "./bin/asx-dev-server.js"
+  },
+  "keywords": [
+    "abap",
+    "abapscript",
+    "js"
+  ],
+  "author": "Hau Le",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "jison": "^0.4.18",
+    "jsdom": "^26.1.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "ws": "^8.14.0",
+    "sqlite3": "^5.1.6"
+  }
+}

@@ -1,0 +1,4 @@
+DATA helper_text TYPE STRING.
+helper_text = 'Utility function loaded from utils.asx'.
+
+WRITE helper_text.
